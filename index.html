@@ -248,6 +248,17 @@
             will-change: transform;
             backface-visibility: hidden;
         }
+
+        /* Enhanced Gallery Card Hover */
+        .gallery-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+        .gallery-card:hover {
+            transform: scale(1.05) translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            z-index: 50;
+        }
     </style>
 </head>
 <body class="bg-primary font-display text-black selection:bg-black selection:text-white" style="margin: 0; padding: 0; overflow-x: hidden;">
@@ -357,71 +368,71 @@
             <div class="gallery-container flex flex-col gap-4 md:gap-8 opacity-0 scale-50 origin-center will-change-transform">
                 <!-- Row 1 -->
                 <div class="gallery-row row-odd flex gap-4 md:gap-8 w-max items-center">
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('vanguarr')">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('vanguarr')">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">01</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Vanguarr</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Vanguarr</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('envision')">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('envision')">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">02</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Envision</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Envision</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">03</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Flux</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Flux</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">04</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Nexus</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Nexus</div>
                     </div>
                 </div>
                  <!-- Row 2 -->
                 <div class="gallery-row row-even flex gap-4 md:gap-8 w-max items-center -ml-[40vw]">
-                     <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                     <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">05</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Echo</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Echo</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">06</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Void</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Void</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">07</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Pulse</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Pulse</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">08</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Drift</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Drift</div>
                     </div>
                 </div>
                  <!-- Row 3 -->
                 <div class="gallery-row row-odd flex gap-4 md:gap-8 w-max items-center">
-                     <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                     <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">09</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Cyber</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Cyber</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">10</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Neon</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Neon</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">11</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Glitch</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Glitch</div>
                     </div>
-                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                    <div class="gallery-card w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
                         <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
                         <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">12</span></div>
-                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Syntax</div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm group-hover:text-white transition-colors">Syntax</div>
                     </div>
                 </div>
             </div>
@@ -1127,10 +1138,35 @@
                 }
             });
 
-            tl.to(title, { opacity: 0, scale: 1.5, duration: 1, ease: "power2.inOut" })
+            // Initial state for blur
+            gsap.set(galleryContainer, { filter: "blur(10px)" });
+
+            tl.to(title, {
+                opacity: 0,
+                scale: 1.5,
+                duration: 1,
+                ease: "power2.inOut",
+                onUpdate: function() {
+                    // Scramble text effect on scroll
+                    if (Math.random() > 0.7) {
+                        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+                        const original = "SELECTED WORK";
+                        let newText = "";
+                        for(let i=0; i<original.length; i++) {
+                             if(original[i] === " ") { newText += " "; continue; }
+                             // Progressively scramble more as opacity drops?
+                             // Or just random noise. Let's do random noise.
+                             newText += Math.random() > 0.6 ? chars[Math.floor(Math.random() * chars.length)] : original[i];
+                        }
+                        title.innerText = newText;
+                    }
+                },
+                onReverseComplete: () => { title.innerText = "SELECTED WORK"; }
+            })
               .to(galleryContainer, {
                   opacity: 1,
                   scale: 1,
+                  filter: "blur(0px)",
                   duration: 2,
                   ease: "power2.out"
               }, "<")
@@ -1140,9 +1176,43 @@
               .to(galleryContainer, {
                   scale: 2,
                   opacity: 0,
+                  filter: "blur(10px)",
                   duration: 2,
                   ease: "power2.in"
               });
+
+            // Add Scroll Velocity Skew Effect
+            let proxy = { skew: 0 },
+                skewSetter = gsap.quickSetter(".gallery-row", "skewX", "deg"),
+                clamp = gsap.utils.clamp(-10, 10);
+
+            ScrollTrigger.create({
+                trigger: workSection,
+                scroller: scroller,
+                start: "top bottom",
+                end: "bottom top",
+                onUpdate: (self) => {
+                    let skew = clamp(self.getVelocity() / -500);
+                    if (Math.abs(skew) > 0.1) {
+                        gsap.to(proxy, {
+                            skew: skew,
+                            duration: 0.5,
+                            ease: "power3",
+                            overwrite: true,
+                            onUpdate: () => skewSetter(proxy.skew)
+                        });
+                    } else {
+                        // Return to 0 when not scrolling
+                        gsap.to(proxy, {
+                            skew: 0,
+                            duration: 0.5,
+                            ease: "power3",
+                            overwrite: true,
+                            onUpdate: () => skewSetter(proxy.skew)
+                        });
+                    }
+                }
+            });
         }
 
         // Preload critical resources
