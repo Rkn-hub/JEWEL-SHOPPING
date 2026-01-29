@@ -1,530 +1,1169 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-<script>
-    // Prevent theme flash - runs synchronously before page renders
-    (function () {
-        const savedTheme = localStorage.getItem('vrindaTheme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.add('light');
-        }
-    })();
-</script>
-
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>The Vrinda Creation - Handcrafted Beaded Jewelry</title>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet" />
-    <!-- Material Symbols -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <!-- Tailwind CSS with Config -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ff0033">
+    <meta name="color-scheme" content="light">
+    <!-- Performance hints -->
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//fonts.gstatic.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>Creative Developer Portfolio</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#E07A5F",
-                        "secondary": "#81B29A",
-                        "accent": "#3D5A80",
-                        "background-light": "#f8f9fa",
-                        "background-dark": "#101c22",
+                        "primary": "#ff0033",
+                        "background-light": "#f8f5f6",
+                        "background-dark": "#230f13",
                     },
                     fontFamily: {
-                        "display": ["Inter", "sans-serif"]
+                        "display": ["Space Grotesk", "sans-serif"]
                     },
-                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1.5rem", "2xl": "2rem", "full": "9999px" },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
                 },
             },
         }
     </script>
     <style>
-        /* Custom scrollbar for cleaner look */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        /* Smooth scrolling */
         html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            cursor: none;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            height: 100vh;
+            overflow-y: hidden;
+        }
+
+        .scroll-container {
+            height: 100vh;
+            overflow-y: scroll;
+            /* Scroll snap removed for GSAP control */
+            /* scroll-snap-type: y mandatory; */
             scroll-behavior: smooth;
         }
 
-        /* Smooth theme transitions */
-        * {
-            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        .section {
+            /* scroll-snap-align: start; */
+            /* scroll-snap-stop: always; */
+            height: 100vh;
+            min-height: 100vh;
+            width: 100vw;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            /* transform: translateZ(0); Removed to allow GSAP pinning */
+            backface-visibility: hidden;
+            box-sizing: border-box;
         }
 
-        /* Theme toggle button animation */
-        button[onclick="toggleDarkMode()"] {
+        .custom-cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            mix-blend-mode: difference;
+            z-index: 9999;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        .parallax-text {
+            will-change: transform;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .glitch-text {
             position: relative;
+            color: black;
+            --para-x: 0px;
+            --para-y: 0px;
+            transform: translate(var(--para-x), var(--para-y));
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff0033;
             overflow: hidden;
         }
 
-        button[onclick="toggleDarkMode()"] .material-symbols-outlined {
-            transition: transform 0.3s ease, opacity 0.3s ease;
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #00FFFF;
+            clip-path: inset(20% 0 80% 0);
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+            transform: translate(calc(var(--para-x) * 0.3), calc(var(--para-y) * 0.3));
         }
 
-        button[onclick="toggleDarkMode()"]:hover .material-symbols-outlined {
-            transform: scale(1.1);
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: 2px 0 #FF00FF;
+            clip-path: inset(80% 0 20% 0);
+            animation: glitch-anim-2 2.5s infinite linear alternate-reverse;
+            transform: translate(calc(var(--para-x) * -0.2), calc(var(--para-y) * -0.2));
         }
 
-        /* Mobile Menu Styles */
-        .mobile-menu {
-            transform: translateX(100%);
-            transition: transform 0.3s ease-in-out;
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 1px); }
+            25% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -1px); }
+            50% { clip-path: inset(25% 0 55% 0); transform: translate(-1px, 2px); }
+            75% { clip-path: inset(50% 0 45% 0); transform: translate(1px, -2px); }
+            100% { clip-path: inset(55% 0 20% 0); transform: translate(0, 0); }
         }
 
-        .mobile-menu.open {
-            transform: translateX(0);
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(15% 0 75% 0); transform: translate(2px, -1px); }
+            25% { clip-path: inset(75% 0 10% 0); transform: translate(-2px, 1px); }
+            50% { clip-path: inset(20% 0 60% 0); transform: translate(1px, -2px); }
+            75% { clip-path: inset(45% 0 40% 0); transform: translate(-1px, 2px); }
+            100% { clip-path: inset(50% 0 25% 0); transform: translate(0, 0); }
         }
 
-        .mobile-menu-overlay {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease-in-out;
+        .scanlines {
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 3px,
+                rgba(0, 0, 0, 0.08) 3px,
+                rgba(0, 0, 0, 0.08) 4px
+            );
         }
 
-        .mobile-menu-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            width: 100%;
+            z-index: 50;
         }
 
-        /* Quick Add button - always visible on touch devices */
-        @media (hover: none) and (pointer: coarse) {
-            .group .translate-y-full {
-                transform: translateY(0) !important;
+        .progress-fill {
+            height: 100%;
+            background: black;
+            transform-origin: left center;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        /* Performance optimizations for low-end devices */
+        .low-performance * {
+            animation-duration: 0s !important;
+            transition-duration: 0s !important;
+        }
+
+        .low-performance .glitch-text::before,
+        .low-performance .glitch-text::after {
+            display: none;
+        }
+
+        /* Hardware acceleration for key elements */
+        .section {
+            scroll-snap-align: start;
+            height: 100vh;
+            min-height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            box-sizing: border-box;
+        }
+
+        /* Fix for overlapping sections */
+        .section:not(:first-child) {
+            margin-top: 0;
+        }
+
+        /* Scroll snap support block removed */
+
+        /* Fallback for browsers without scroll-snap */
+        @supports not (scroll-snap-type: y mandatory) {
+            .section {
+                position: relative;
+                display: block;
             }
-
-            .group-hover\:opacity-100 {
-                opacity: 1 !important;
-            }
         }
 
-        /* Quick Add button - always visible on small screens */
-        @media (max-width: 768px) {
-            .group .translate-y-full {
-                transform: translateY(0) !important;
-            }
+        /* Optimized animations */
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate3d(-2px, 1px, 0); }
+            25% { clip-path: inset(80% 0 5% 0); transform: translate3d(2px, -1px, 0); }
+            50% { clip-path: inset(25% 0 55% 0); transform: translate3d(-1px, 2px, 0); }
+            75% { clip-path: inset(50% 0 45% 0); transform: translate3d(1px, -2px, 0); }
+            100% { clip-path: inset(55% 0 20% 0); transform: translate3d(0, 0, 0); }
+        }
 
-            .group-hover\:opacity-100 {
-                opacity: 1 !important;
-            }
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(15% 0 75% 0); transform: translate3d(2px, -1px, 0); }
+            25% { clip-path: inset(75% 0 10% 0); transform: translate3d(-2px, 1px, 0); }
+            50% { clip-path: inset(20% 0 60% 0); transform: translate3d(1px, -2px, 0); }
+            75% { clip-path: inset(45% 0 40% 0); transform: translate3d(-1px, 2px, 0); }
+            100% { clip-path: inset(50% 0 25% 0); transform: translate3d(0, 0, 0); }
+        }
+
+        /* Floating animation with hardware acceleration */
+        @keyframes hoverFloat {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(10px, -10px, 0); }
+        }
+
+        .cursor-follower {
+            animation: hoverFloat 3s ease-in-out infinite;
+            will-change: transform;
+            backface-visibility: hidden;
         }
     </style>
 </head>
+<body class="bg-primary font-display text-black selection:bg-black selection:text-white" style="margin: 0; padding: 0; overflow-x: hidden;">
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
 
-<body
-    class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased selection:bg-primary/20 overflow-x-hidden">
-    <!-- Floating Navigation Bar -->
-    <div
-        class="fixed top-0 left-0 w-full z-50 flex justify-center px-4 pt-6 transition-all duration-300 pointer-events-none">
-        <header
-            class="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 md:gap-8 px-3 sm:px-6 py-2 sm:py-3 w-full max-w-[1024px] rounded-full bg-white/70 dark:bg-black/60 backdrop-blur-md border border-white/40 dark:border-white/10 shadow-sm hover:shadow-md transition-all duration-300">
-            <!-- Logo -->
-            <div class="flex items-center gap-2">
-                <a class="flex items-center gap-2 text-slate-900 dark:text-white group" href="index.html">
-                    <img src="logo.png" alt="The Vrinda Creation Logo" class="h-8 w-8 sm:h-10 sm:w-10 object-contain">
-                    <span
-                        class="hidden md:inline text-lg font-bold tracking-tight group-hover:text-primary transition-colors">The
-                        Vrinda Creation</span>
-                </a>
+    <!-- Scanlines Overlay -->
+    <div class="fixed inset-0 pointer-events-none z-40 scanlines"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-6 left-6 z-50 mix-blend-multiply pointer-events-auto">
+        <div class="flex items-center gap-2">
+            <div class="flex size-8 items-center justify-center rounded-full border-2 border-black bg-black text-primary">
+                <span class="material-symbols-outlined text-lg">code</span>
             </div>
-            <!-- Nav Links (Desktop) -->
-            <nav class="hidden md:flex items-center gap-8">
-                <a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors"
-                    href="products.html">Collections</a>
-                <a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors"
-                    href="product-detail.html">Featured</a>
-                <a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors"
-                    href="about.html">About</a>
-                <a class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary transition-colors"
-                    href="contact.html">Contact</a>
+            <span class="text-sm font-bold tracking-widest uppercase">PORTFOLIO '24</span>
+        </div>
+    </nav>
+
+    <!-- Section Counter -->
+    <div class="fixed bottom-6 left-6 z-50 text-black pointer-events-none">
+        <div class="flex items-baseline gap-1 font-bold">
+            <span class="text-4xl md:text-6xl leading-none" id="currentSection">01</span>
+            <span class="text-xl opacity-60">/</span>
+            <span class="text-xl opacity-60">06</span>
+        </div>
+        <div class="text-xs font-bold tracking-widest uppercase opacity-80 pl-1" id="sectionName">
+            Introduction
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="scroll-container">
+    <!-- Section 1: Hero -->
+    <section class="section relative flex flex-col justify-between p-4 md:p-8" id="hero">
+        <div class="absolute inset-0 z-0 opacity-10 pointer-events-none"
+             style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+        <header class="flex w-full items-center justify-between z-10 mix-blend-hard-light text-black">
+            <div class="opacity-0 pointer-events-none">
+                <!-- Spacer for layout balance -->
+            </div>
+            <nav class="hidden md:flex gap-8 text-sm font-bold tracking-widest uppercase">
+                <a class="hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('work')">Work</a>
+                <a class="hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('about')">About</a>
+                <a class="hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('contact')">Contact</a>
             </nav>
-            <!-- Icons -->
-            <div class="flex items-center gap-1 sm:gap-2">
-                <button onclick="toggleDarkMode()"
-                    class="flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-900 dark:text-white transition-colors"
-                    title="Toggle theme">
-                    <span class="material-symbols-outlined !text-[20px] dark:hidden">dark_mode</span>
-                    <span class="material-symbols-outlined !text-[20px] hidden dark:block">light_mode</span>
-                </button>
-                <a href="search.html"
-                    class="hidden sm:flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-900 dark:text-white transition-colors">
-                    <span class="material-symbols-outlined !text-[20px]">search</span>
-                </a>
-                <a href="cart.html"
-                    class="flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-900 dark:text-white transition-colors relative">
-                    <span class="material-symbols-outlined !text-[20px]">shopping_bag</span>
-                    <span
-                        class="cart-count absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-white">0</span>
-                </a>
-                <button id="profileButton"
-                    class="hidden sm:flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-900 dark:text-white transition-colors profile-btn"
-                    title="Account">
-                    <span class="material-symbols-outlined !text-[20px]">person</span>
-                </button>
-                <!-- Mobile Menu Button -->
-                <button onclick="toggleMobileMenu()"
-                    class="md:hidden flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-900 dark:text-white transition-colors"
-                    title="Menu">
-                    <span class="material-symbols-outlined !text-[20px]">menu</span>
-                </button>
-            </div>
-        </header>
-    </div>
-
-    <!-- Mobile Menu Overlay -->
-    <div id="mobileMenuOverlay" class="mobile-menu-overlay fixed inset-0 bg-black/50 z-[60]"
-        onclick="toggleMobileMenu()"></div>
-
-    <!-- Mobile Menu -->
-    <div id="mobileMenu"
-        class="mobile-menu fixed top-0 right-0 h-full w-72 bg-white dark:bg-slate-900 z-[70] shadow-2xl">
-        <div class="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-800">
-            <span class="text-lg font-bold text-slate-900 dark:text-white">Menu</span>
-            <button onclick="toggleMobileMenu()"
-                class="flex items-center justify-center size-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">close</span>
+            <button class="group flex items-center justify-center gap-2 rounded border-2 border-black bg-transparent px-4 py-2 text-sm font-bold uppercase text-black transition-colors hover:bg-black hover:text-primary">
+                <span class="material-symbols-outlined text-lg group-hover:animate-spin">grid_view</span>
+                <span>Menu</span>
             </button>
-        </div>
-        <nav class="p-6 space-y-2">
-            <a href="index.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">home</span>
-                <span class="font-medium">Home</span>
-            </a>
-            <a href="products.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">category</span>
-                <span class="font-medium">Collections</span>
-            </a>
-            <a href="product-detail.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">star</span>
-                <span class="font-medium">Featured</span>
-            </a>
-            <a href="about.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">info</span>
-                <span class="font-medium">About</span>
-            </a>
-            <a href="contact.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">mail</span>
-                <span class="font-medium">Contact</span>
-            </a>
-            <hr class="my-4 border-slate-200 dark:border-slate-800">
-            <a href="profile.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">person</span>
-                <span class="font-medium">My Account</span>
-            </a>
-            <a href="cart.html"
-                class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
-                <span class="material-symbols-outlined">shopping_bag</span>
-                <span class="font-medium">Cart</span>
-            </a>
-        </nav>
-    </div>
+        </header>
 
-    <!-- Hero Section -->
-    <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
-        <!-- Background Image with Overlay -->
-        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat z-0"
-            data-alt="Beautiful handcrafted beaded jewelry displayed on natural textures"
-            style='background-image: url("https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80");'>
-        </div>
-        <!-- Gradient Overlay for Text Readability -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40 z-0"></div>
-        <!-- Hero Content -->
-        <div
-            class="relative z-10 flex flex-col items-center text-center px-4 max-w-4xl mx-auto mt-16 animate-fade-in-up">
-            <h1 class="text-white text-5xl md:text-7xl font-bold tracking-tight mb-6 drop-shadow-sm">
-                Handcrafted Beauty, One Bead at a Time
-            </h1>
-            <h2 class="text-white/90 text-lg md:text-xl font-light mb-10 max-w-xl drop-shadow-sm">
-                Discover unique beaded jewelry pieces crafted with love, creativity, and attention to detail by
-                passionate artisans
+        <main class="flex-1 flex flex-col items-center justify-center relative z-10 w-full h-full">
+            <div class="relative z-10 flex flex-col items-center leading-none select-none mix-blend-multiply w-full">
+                <h1 class="flex flex-col items-center justify-center w-full text-center">
+                    <span class="parallax-text block text-[18vw] md:text-[15vw] font-black text-black tracking-tighter scale-y-110 -mb-[2vw] md:-mb-[3vw]">
+                        CREATIVE
+                    </span>
+                    <span class="parallax-text block text-[18vw] md:text-[15vw] font-black text-black tracking-tighter scale-y-110">
+                        DEVELOPER
+                    </span>
+                </h1>
+            </div>
+
+            <div class="absolute top-1/2 right-4 md:right-12 -translate-y-1/2 flex flex-col items-center gap-4 z-20 hidden lg:flex">
+                <span class="writing-vertical text-xs font-bold tracking-[0.2em] text-black" style="writing-mode: vertical-rl; text-orientation: mixed;">SCROLL TO EXPLORE</span>
+                <div class="h-24 w-[2px] bg-black/50"></div>
+                <span class="material-symbols-outlined animate-bounce text-black">arrow_downward</span>
+            </div>
+        </main>
+
+        <footer class="flex w-full items-end justify-between pb-2 z-50 text-black">
+            <div class="absolute left-1/2 bottom-8 -translate-x-1/2 flex items-center gap-3 opacity-60 hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing">
+                <span class="material-symbols-outlined text-xl">drag_pan</span>
+                <span class="text-xs font-bold tracking-[0.15em] uppercase">Scroll to Navigate</span>
+            </div>
+            <div class="flex items-center gap-3 ml-auto">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold uppercase tracking-wide">Available for</p>
+                    <p class="text-xs font-bold uppercase tracking-wide">Freelance Work</p>
+                </div>
+                <div class="relative flex size-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-black opacity-75"></span>
+                    <span class="relative inline-flex rounded-full size-3 bg-black"></span>
+                </div>
+            </div>
+        </footer>
+    </section>
+
+    <!-- Section 2: Work Grid -->
+    <section class="section relative flex flex-col justify-center items-center overflow-hidden bg-background-light" id="work">
+        <div class="absolute inset-0 z-0 opacity-5 pointer-events-none"
+             style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 50px 50px;"></div>
+
+        <div class="gallery-wrapper relative w-full h-full flex items-center justify-center overflow-hidden">
+            <!-- Initial Title -->
+             <h2 class="work-title absolute z-20 text-[12vw] md:text-[8vw] font-black text-black tracking-tighter text-center mix-blend-multiply pointer-events-none">
+                SELECTED WORK
             </h2>
-            <a href="products.html"
-                class="bg-primary hover:bg-primary/90 text-white text-base font-semibold py-4 px-10 rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20 flex items-center gap-2">
-                <span>Explore Collections</span>
-                <span class="material-symbols-outlined !text-[20px]">arrow_forward</span>
-            </a>
-        </div>
-        <!-- Scroll Down Indicator -->
-        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/70 animate-bounce">
-            <span class="material-symbols-outlined !text-[32px]">keyboard_arrow_down</span>
+
+            <div class="gallery-container flex flex-col gap-4 md:gap-8 opacity-0 scale-50 origin-center will-change-transform">
+                <!-- Row 1 -->
+                <div class="gallery-row row-odd flex gap-4 md:gap-8 w-max items-center">
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('vanguarr')">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">01</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Vanguarr</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer" onclick="scrollToSection('envision')">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">02</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Envision</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">03</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Flux</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">04</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Nexus</div>
+                    </div>
+                </div>
+                 <!-- Row 2 -->
+                <div class="gallery-row row-even flex gap-4 md:gap-8 w-max items-center -ml-[40vw]">
+                     <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">05</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Echo</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">06</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Void</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">07</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Pulse</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">08</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Drift</div>
+                    </div>
+                </div>
+                 <!-- Row 3 -->
+                <div class="gallery-row row-odd flex gap-4 md:gap-8 w-max items-center">
+                     <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">09</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Cyber</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">10</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Neon</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">11</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Glitch</div>
+                    </div>
+                    <div class="w-[60vw] md:w-[30vw] aspect-[4/3] bg-white border-4 border-black relative overflow-hidden shrink-0 hover:bg-black transition-colors group cursor-pointer">
+                        <div class="absolute inset-4 border-2 border-black/20 group-hover:border-primary transition-colors"></div>
+                        <div class="absolute inset-0 flex items-center justify-center"><span class="text-4xl md:text-6xl font-black text-black/20 group-hover:text-primary/80 transition-colors">12</span></div>
+                        <div class="absolute bottom-4 left-4 font-bold uppercase text-xs md:text-sm">Syntax</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Main Content Container -->
-    <div class="layout-container flex flex-col w-full max-w-[1440px] mx-auto">
-        <!-- Section Header -->
-        <div class="pt-24 pb-8 px-6 md:px-20 text-center">
-            <span class="text-primary text-sm font-bold uppercase tracking-widest mb-3 block">Featured
-                Collections</span>
-            <h2 class="text-slate-900 dark:text-white text-3xl md:text-4xl font-bold tracking-tight">Handcrafted
-                Treasures</h2>
-            <div class="h-1 w-20 bg-primary/20 mx-auto mt-6 rounded-full"></div>
-        </div>
+    <!-- Section 3: Vanguarr Project -->
+    <section class="section relative flex items-center justify-center" id="vanguarr">
+        <div class="absolute w-[80vw] h-[80vw] md:w-[60vh] md:h-[60vh] bg-black rounded-full mix-blend-multiply opacity-90 z-0" id="parallax-circle"></div>
 
-        <!-- Image Grid (Featured Products) -->
-        <div class="px-6 md:px-20 pb-24">
-            <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-12">
-                <!-- Product 1 -->
-                <div class="group flex flex-col gap-4 cursor-pointer">
-                    <a href="product-detail.html"
-                        class="relative overflow-hidden rounded-2xl aspect-[3/4] bg-slate-100">
-                        <div class="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105"
-                            data-alt="Bohemian beaded necklace with turquoise and wooden beads"
-                            style='background-image: url("https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80");'>
-                        </div>
-                        <div
-                            class="absolute top-4 right-4 bg-white/90 dark:bg-black/70 backdrop-blur-sm p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                            <span
-                                class="material-symbols-outlined text-slate-900 dark:text-white !text-[20px] block">favorite</span>
-                        </div>
-                        <!-- Quick Add Button Overlay -->
-                        <div
-                            class="absolute inset-x-4 bottom-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                            <button
-                                class="w-full bg-white/90 dark:bg-black/80 backdrop-blur-md text-slate-900 dark:text-white py-3 rounded-xl text-sm font-bold shadow-lg hover:bg-primary hover:text-white transition-colors">
-                                Quick Add
-                            </button>
-                        </div>
-                    </a>
-                    <div class="flex flex-col gap-1">
-                        <div class="flex justify-between items-start">
-                            <h3
-                                class="text-slate-900 dark:text-white text-lg font-medium group-hover:text-primary transition-colors">
-                                Bohemian Dreams Necklace</h3>
-                            <span class="text-slate-500 dark:text-slate-400 font-normal">₹1,250</span>
-                        </div>
-                        <p class="text-slate-400 text-sm">Turquoise & Wood Beads</p>
-                    </div>
-                </div>
+        <div class="relative z-10 flex flex-col items-center justify-center text-center group/title cursor-default">
+            <h1 class="text-black text-[18vw] md:text-[15vw] font-black leading-[0.8] tracking-tighter transition-transform duration-700 ease-out group-hover/title:scale-110" style="letter-spacing: -0.06em; transform: scaleY(1.1);">
+                <span class="inline-block" id="parallax-text">VANGUARR</span>
+            </h1>
 
-                <!-- Product 2 -->
-                <div class="group flex flex-col gap-4 cursor-pointer">
-                    <a href="product-detail.html"
-                        class="relative overflow-hidden rounded-2xl aspect-[3/4] bg-slate-100">
-                        <div class="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105"
-                            data-alt="Wire-wrapped earrings with glass beads"
-                            style='background-image: url("https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80");'>
-                        </div>
-                        <div
-                            class="absolute top-4 right-4 bg-white/90 dark:bg-black/70 backdrop-blur-sm p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                            <span
-                                class="material-symbols-outlined text-slate-900 dark:text-white !text-[20px] block">favorite</span>
-                        </div>
-                        <div
-                            class="absolute inset-x-4 bottom-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                            <button
-                                class="w-full bg-white/90 dark:bg-black/80 backdrop-blur-md text-slate-900 dark:text-white py-3 rounded-xl text-sm font-bold shadow-lg hover:bg-primary hover:text-white transition-colors">
-                                Quick Add
-                            </button>
-                        </div>
-                    </a>
-                    <div class="flex flex-col gap-1">
-                        <div class="flex justify-between items-start">
-                            <h3
-                                class="text-slate-900 dark:text-white text-lg font-medium group-hover:text-primary transition-colors">
-                                Wire-Wrapped Elegance</h3>
-                            <span class="text-slate-500 dark:text-slate-400 font-normal">₹850</span>
-                        </div>
-                        <p class="text-slate-400 text-sm">Glass & Silver Wire</p>
-                    </div>
+            <div class="absolute -bottom-12 md:-bottom-20 flex flex-col items-center gap-2 opacity-0 transform translate-y-4 transition-all duration-500 group-hover/title:opacity-100 group-hover/title:translate-y-0">
+                <p class="text-black text-xs md:text-sm font-bold uppercase tracking-widest border-b-2 border-black pb-1">Immersive Experience</p>
+                <div class="flex items-center gap-1 text-black font-medium text-xs">
+                    <span>2023</span>
+                    <span>•</span>
+                    <span>WebGL</span>
                 </div>
+            </div>
 
-                <!-- Product 3 -->
-                <div class="group flex flex-col gap-4 cursor-pointer">
-                    <a href="product-detail.html"
-                        class="relative overflow-hidden rounded-2xl aspect-[3/4] bg-slate-100">
-                        <div class="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105"
-                            data-alt="Macramé bracelet with natural stone beads"
-                            style='background-image: url("https://images.unsplash.com/photo-1611652022419-a9419f74343d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80");'>
-                        </div>
-                        <div
-                            class="absolute top-4 right-4 bg-white/90 dark:bg-black/70 backdrop-blur-sm p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                            <span
-                                class="material-symbols-outlined text-slate-900 dark:text-white !text-[20px] block">favorite</span>
-                        </div>
-                        <div
-                            class="absolute inset-x-4 bottom-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                            <button
-                                class="w-full bg-white/90 dark:bg-black/80 backdrop-blur-md text-slate-900 dark:text-white py-3 rounded-xl text-sm font-bold shadow-lg hover:bg-primary hover:text-white transition-colors">
-                                Quick Add
-                            </button>
-                        </div>
-                    </a>
-                    <div class="flex flex-col gap-1">
-                        <div class="flex justify-between items-start">
-                            <h3
-                                class="text-slate-900 dark:text-white text-lg font-medium group-hover:text-primary transition-colors">
-                                Macramé Harmony</h3>
-                            <span class="text-slate-500 dark:text-slate-400 font-normal">₹750</span>
-                        </div>
-                        <p class="text-slate-400 text-sm">Stone & Cotton Cord</p>
-                    </div>
-                </div>
-
-                <!-- Product 4 -->
-                <div class="group flex flex-col gap-4 cursor-pointer">
-                    <a href="product-detail.html"
-                        class="relative overflow-hidden rounded-2xl aspect-[3/4] bg-slate-100">
-                        <div class="w-full h-full bg-center bg-cover transition-transform duration-700 group-hover:scale-105"
-                            data-alt="Statement beaded jewelry piece with colorful patterns"
-                            style='background-image: url("https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80");'>
-                        </div>
-                        <div
-                            class="absolute top-4 right-4 bg-white/90 dark:bg-black/70 backdrop-blur-sm p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
-                            <span
-                                class="material-symbols-outlined text-slate-900 dark:text-white !text-[20px] block">favorite</span>
-                        </div>
-                        <div
-                            class="absolute inset-x-4 bottom-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                            <button
-                                class="w-full bg-white/90 dark:bg-black/80 backdrop-blur-md text-slate-900 dark:text-white py-3 rounded-xl text-sm font-bold shadow-lg hover:bg-primary hover:text-white transition-colors">
-                                Quick Add
-                            </button>
-                        </div>
-                    </a>
-                    <div class="flex flex-col gap-1">
-                        <div class="flex justify-between items-start">
-                            <h3
-                                class="text-slate-900 dark:text-white text-lg font-medium group-hover:text-primary transition-colors">
-                                Festival Statement</h3>
-                            <span class="text-slate-500 dark:text-slate-400 font-normal">₹1,650</span>
-                        </div>
-                        <p class="text-slate-400 text-sm">Multi-Color Beadwork</p>
-                    </div>
-                </div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 scale-50 transition-all duration-300 group-hover/title:opacity-100 group-hover/title:scale-100 pointer-events-none">
+                <button class="pointer-events-auto bg-primary text-black border-2 border-black px-6 py-3 text-sm font-bold uppercase tracking-wider hover:bg-black hover:text-primary transition-colors rounded shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                    View Case
+                </button>
             </div>
         </div>
 
-        <!-- Secondary Feature Section -->
-        <section
-            class="grid grid-cols-1 md:grid-cols-2 gap-0 min-h-[500px] mb-20 bg-white dark:bg-white/5 mx-6 rounded-3xl overflow-hidden">
-            <div class="relative min-h-[400px]">
-                <div class="absolute inset-0 bg-cover bg-center"
-                    data-alt="Artisan hands working with colorful beads and threads"
-                    style='background-image: url("https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80");'>
+        <div class="absolute left-4 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-4 z-20">
+            <button class="group p-2 rounded hover:bg-black/10 transition-colors" onclick="scrollToSection('work')">
+                <span class="material-symbols-outlined text-black text-4xl group-hover:-translate-x-1 transition-transform">west</span>
+            </button>
+        </div>
+
+        <div class="absolute right-4 top-1/2 -translate-y-1/2 hidden md:flex flex-col items-center gap-4 z-20">
+            <button class="group p-2 rounded hover:bg-black/10 transition-colors" onclick="scrollToSection('envision')">
+                <span class="material-symbols-outlined text-black text-4xl group-hover:translate-x-1 transition-transform">east</span>
+            </button>
+        </div>
+    </section>
+    <!-- Section 4: Envision Project -->
+    <section class="section relative flex flex-col justify-between p-6 md:p-12" id="envision" style="cursor: crosshair;">
+        <div class="absolute inset-0 pointer-events-none z-0 opacity-10"
+             style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 100px 100px;"></div>
+
+        <header class="flex items-start justify-between w-full z-10">
+            <div class="flex flex-col gap-1 group cursor-pointer">
+                <div class="flex items-center gap-2 text-black">
+                    <span class="material-symbols-outlined text-3xl">token</span>
+                    <span class="text-xl font-bold tracking-tight">PORTFOLIO</span>
+                </div>
+                <span class="text-xs font-mono text-black/60 tracking-widest">PROJECT_SHOWCASE</span>
+            </div>
+
+            <div class="hidden md:flex flex-col items-end text-right">
+                <div class="flex items-center gap-2">
+                    <span class="h-px w-8 bg-black"></span>
+                    <span class="text-sm font-bold text-black tracking-widest uppercase">Client</span>
+                </div>
+                <p class="text-2xl font-bold text-black mt-1 uppercase">Neural_Link</p>
+                <p class="text-xs font-mono text-black/60">SAN FRANCISCO, CA</p>
+            </div>
+        </header>
+
+        <main class="flex-1 flex flex-col justify-center items-center relative w-full">
+            <div class="absolute top-0 right-0 md:top-10 md:right-20 rotate-90 origin-right translate-x-1/2 md:translate-x-0 hidden lg:block">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono font-bold text-black/50">PROJECT_TYPE</span>
+                    <span class="text-sm font-bold text-black tracking-widest uppercase">WebGL Experience</span>
                 </div>
             </div>
-            <div class="flex flex-col justify-center p-12 md:p-20">
-                <span class="text-primary font-bold tracking-widest uppercase text-xs mb-4">Artisan Crafted</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">Made with Love &
-                    Creativity</h2>
-                <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-8">
-                    Each piece is lovingly handcrafted using sustainable materials and traditional techniques. Our
-                    artisans pour their creativity and passion into every bead, creating unique jewelry that tells a
-                    story and celebrates individual expression.
+
+            <div class="relative z-20 text-center mix-blend-normal">
+                <h1 class="glitch-text text-[18vw] md:text-[14vw] leading-[0.8] font-black tracking-tighter text-black select-none pointer-events-none transform skew-x-[-2deg]" data-text="ENVISION">
+                    ENVISION
+                </h1>
+            </div>
+
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-[80vw] h-[1px] bg-black/20"></div>
+                <div class="h-[60vh] w-[1px] bg-black/20 absolute"></div>
+            </div>
+        </main>
+
+        <footer class="flex items-end justify-between w-full relative z-10">
+            <div class="hidden md:flex gap-12 absolute left-1/2 bottom-2 -translate-x-1/2 items-center">
+                <button class="group flex flex-col items-center gap-2 opacity-50 hover:opacity-100 transition-opacity" onclick="scrollToSection('vanguarr')">
+                    <span class="material-symbols-outlined text-4xl text-black group-hover:-translate-x-2 transition-transform">west</span>
+                    <span class="text-xs font-mono font-bold text-black">PREV</span>
+                </button>
+                <div class="h-12 w-px bg-black/20"></div>
+                <button class="group flex flex-col items-center gap-2 hover:opacity-100 transition-opacity" onclick="scrollToSection('about')">
+                    <span class="material-symbols-outlined text-4xl text-black group-hover:translate-x-2 transition-transform">east</span>
+                    <span class="text-xs font-mono font-bold text-black">NEXT</span>
+                </button>
+            </div>
+
+            <div class="flex flex-col items-end gap-4 z-20 ml-auto">
+                <p class="hidden md:block text-xs font-mono text-black max-w-[200px] text-right">
+                    Interactive 3D visualization of neural networks data streams.
                 </p>
-                <a class="text-slate-900 dark:text-white font-bold border-b-2 border-primary pb-1 inline-block w-max hover:text-primary transition-colors"
-                    href="about.html">
-                    Meet Our Artisans
+                <a class="group relative inline-flex items-center justify-center gap-3 bg-black text-primary px-8 py-4 overflow-hidden rounded-sm transition-all hover:bg-white hover:text-black" href="#">
+                    <span class="relative z-10 font-bold tracking-widest text-sm uppercase">View Project</span>
+                    <span class="material-symbols-outlined relative z-10 text-lg group-hover:rotate-45 transition-transform">arrow_outward</span>
+                    <div class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
                 </a>
             </div>
-        </section>
-    </div>
+        </footer>
 
-    <!-- Footer -->
-    <footer class="bg-white dark:bg-background-dark border-t border-slate-100 dark:border-slate-800">
-        <div class="max-w-[1440px] mx-auto px-6 md:px-20 py-16">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-10">
-                <!-- Brand -->
-                <div class="flex flex-col items-center md:items-start gap-4">
-                    <div class="flex items-center gap-2 text-slate-900 dark:text-white">
-                        <img src="logo.png" alt="The Vrinda Creation Logo" class="h-10 w-10 object-contain">
-                        <span class="text-lg font-bold tracking-tight">The Vrinda Creation</span>
-                    </div>
-                    <p class="text-slate-500 text-sm max-w-xs text-center md:text-left">
-                        Creating beautiful handcrafted beaded jewelry with love, creativity, and sustainable practices.
-                        Founded by Rashika.
-                    </p>
+        <!-- Corner frames -->
+        <div class="fixed top-6 left-6 w-4 h-4 border-l-2 border-t-2 border-black pointer-events-none opacity-50"></div>
+        <div class="fixed top-6 right-6 w-4 h-4 border-r-2 border-t-2 border-black pointer-events-none opacity-50"></div>
+        <div class="fixed bottom-6 left-6 w-4 h-4 border-l-2 border-b-2 border-black pointer-events-none opacity-50"></div>
+        <div class="fixed bottom-6 right-6 w-4 h-4 border-r-2 border-b-2 border-black pointer-events-none opacity-50"></div>
+    </section>
+
+    <!-- Section 5: About -->
+    <section class="section relative flex flex-col justify-between p-6 md:p-10 lg:p-14" id="about">
+        <div class="pointer-events-none absolute inset-0 z-50 h-full w-full opacity-[0.08]"
+             style="background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, #000000 2px, #000000 4px);"></div>
+
+        <header class="relative z-20 flex w-full items-start justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex size-10 items-center justify-center border-2 border-black bg-black text-primary">
+                    <span class="material-symbols-outlined text-[24px]">terminal</span>
                 </div>
-                <!-- Footer Links -->
-                <div
-                    class="flex flex-wrap items-center justify-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-400">
-                    <a class="hover:text-primary transition-colors" href="products.html">Shop</a>
-                    <a class="hover:text-primary transition-colors" href="about.html">About</a>
-                    <a class="hover:text-primary transition-colors" href="contact.html">Contact</a>
-                    <a class="hover:text-primary transition-colors" href="faq.html">FAQ</a>
-                    <a class="hover:text-primary transition-colors" href="order-confirmation.html">Track Order</a>
-                    <a class="hover:text-primary transition-colors" href="login.html">Login</a>
-                </div>
-                <!-- Socials -->
-                <div class="flex gap-4">
-                    <a class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
-                        href="#">
-                        <span class="material-symbols-outlined !text-[20px]">thumb_up</span>
-                    </a>
-                    <a class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
-                        href="#">
-                        <span class="material-symbols-outlined !text-[20px]">photo_camera</span>
-                    </a>
-                    <a class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 dark:bg-white/5 text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
-                        href="#">
-                        <span class="material-symbols-outlined !text-[20px]">alternate_email</span>
-                    </a>
+                <div class="flex flex-col">
+                    <h2 class="text-lg font-black leading-none tracking-tight uppercase">Creative Dev</h2>
+                    <span class="text-xs font-medium uppercase opacity-70">Portfolio 2024</span>
                 </div>
             </div>
-            <div class="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800 text-center">
-                <div class="flex justify-center items-center gap-4">
-                    <p class="text-slate-400 text-xs font-normal">© 2024 The Vrinda Creation. All rights reserved.</p>
-                    <!-- Discrete Admin Link -->
-                    <a href="admin-login.html"
-                        class="text-slate-300 hover:text-slate-500 dark:hover:text-slate-400 transition-colors opacity-30 hover:opacity-100"
-                        title="Admin Access">
-                        <span class="material-symbols-outlined text-[12px]">admin_panel_settings</span>
-                    </a>
+            <nav class="hidden md:flex gap-8 items-center">
+                <a class="text-sm font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('work')">Work</a>
+                <a class="text-sm font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('about')">About</a>
+                <a class="text-sm font-bold uppercase tracking-widest hover:underline decoration-2 underline-offset-4 cursor-pointer" onclick="scrollToSection('contact')">Contact</a>
+            </nav>
+        </header>
+
+        <main class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+            <!-- Quadrant hover areas -->
+            <div class="absolute inset-0 grid grid-cols-2 grid-rows-2 w-full h-full z-30 pointer-events-auto">
+                <div class="peer/tl"></div>
+                <div class="peer/tr"></div>
+                <div class="peer/bl"></div>
+                <div class="peer/br"></div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center w-full
+                        peer-hover/tl:[&_h1>div:nth-child(1)]:translate-x-[15px] peer-hover/tl:[&_h1>div:nth-child(1)]:translate-y-[15px]
+                        peer-hover/tl:[&_h1>div:nth-child(2)]:translate-x-[30px] peer-hover/tl:[&_h1>div:nth-child(2)]:translate-y-[30px]
+                        peer-hover/tr:[&_h1>div:nth-child(1)]:-translate-x-[15px] peer-hover/tr:[&_h1>div:nth-child(1)]:translate-y-[15px]
+                        peer-hover/tr:[&_h1>div:nth-child(2)]:-translate-x-[30px] peer-hover/tr:[&_h1>div:nth-child(2)]:translate-y-[30px]
+                        peer-hover/bl:[&_h1>div:nth-child(1)]:translate-x-[15px] peer-hover/bl:[&_h1>div:nth-child(1)]:-translate-y-[15px]
+                        peer-hover/bl:[&_h1>div:nth-child(2)]:translate-x-[30px] peer-hover/bl:[&_h1>div:nth-child(2)]:-translate-y-[30px]
+                        peer-hover/br:[&_h1>div:nth-child(1)]:-translate-x-[15px] peer-hover/br:[&_h1>div:nth-child(1)]:-translate-y-[15px]
+                        peer-hover/br:[&_h1>div:nth-child(2)]:-translate-x-[30px] peer-hover/br:[&_h1>div:nth-child(2)]:-translate-y-[30px]">
+                <h1 class="text-[18vw] sm:text-[18vw] lg:text-[16vw] font-black leading-[0.8] tracking-tighter text-center uppercase mix-blend-multiply opacity-90 select-none">
+                    <div class="relative block transition-transform duration-700 ease-out will-change-transform">Since</div>
+                    <div class="relative block transition-transform duration-700 ease-out will-change-transform">1987</div>
+                </h1>
+            </div>
+        </main>
+
+        <div class="relative z-20 flex w-full items-end justify-between mt-auto">
+            <div class="flex flex-col gap-6 md:gap-10">
+                <div class="hidden md:block">
+                    <p class="text-xs font-bold uppercase tracking-widest mb-1">About Me</p>
+                    <p class="max-w-[200px] text-sm font-medium leading-tight">
+                        Digital brutalism enthusiast crafting raw experiences for the web.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] animate-bounce">south</span>
+                    <p class="text-xs font-bold uppercase tracking-widest">Scroll or Drag</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-6">
+                <div class="flex items-center gap-2 border border-black bg-black px-3 py-1.5 rounded-sm">
+                    <span class="relative flex size-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span class="relative inline-flex rounded-full size-2 bg-primary"></span>
+                    </span>
+                    <span class="text-xs font-bold text-white tracking-wider uppercase">Available</span>
                 </div>
             </div>
         </div>
-    </footer>
 
-    <!-- JavaScript for interactions -->
+        <div class="absolute inset-0 pointer-events-none opacity-10 z-0">
+            <div class="h-full w-full" style="background-image: linear-gradient(black 1px, transparent 1px), linear-gradient(90deg, black 1px, transparent 1px); background-size: 100px 100px;"></div>
+        </div>
+    </section>
+    <!-- Section 6: Contact -->
+    <section class="section relative flex flex-col p-4 md:p-8 lg:p-12" id="contact">
+        <div class="absolute inset-0 z-0 opacity-[0.03] pointer-events-none mix-blend-multiply"
+             style="background-image: radial-gradient(circle, #000 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+        <header class="flex w-full items-start justify-between border-b-4 border-black pb-4 mb-4 lg:mb-8 z-10">
+            <div class="flex flex-col">
+                <span class="text-sm font-bold uppercase tracking-widest">Portfolio 2024</span>
+                <span class="text-xs font-bold uppercase tracking-widest opacity-60">Creative Developer</span>
+            </div>
+            <div class="hidden md:flex gap-2 items-center cursor-pointer" onclick="scrollToSection('about')">
+                <span class="material-symbols-outlined text-2xl font-bold">arrow_back</span>
+                <span class="text-sm font-bold uppercase tracking-widest">Prev</span>
+            </div>
+        </header>
+
+        <main class="flex flex-1 flex-col justify-between">
+            <div class="flex-1 flex flex-col justify-center lg:justify-start">
+                <h1 class="parallax-element text-[14vw] leading-[0.8] font-black uppercase tracking-[-0.06em] text-black break-words mt-4 lg:mt-0" data-speed="0.02">
+                    <span style="transform: scaleY(1.1); letter-spacing: -0.04em; display: inline-block;">
+                        Get in <br/> Touch
+                    </span>
+                </h1>
+            </div>
+
+            <nav class="flex flex-col items-start gap-1 md:gap-4 relative mt-8 lg:mt-auto lg:mb-12 w-full max-w-[90vw]">
+                <a class="group flex items-center w-full border-b-[3px] border-black/20 hover:border-black transition-colors py-2 md:py-4 relative overflow-hidden" href="mailto:hello@example.com">
+                    <div class="parallax-element flex items-center gap-6 z-10" data-speed="0.04">
+                        <span class="text-black group-hover:text-white transition-colors duration-200 text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter" style="transform: scaleY(1.1); letter-spacing: -0.04em; display: inline-block;">Email</span>
+                        <span class="material-symbols-outlined text-4xl md:text-6xl lg:text-7xl opacity-0 -translate-x-10 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 text-black group-hover:text-white">arrow_outward</span>
+                    </div>
+                    <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+                </a>
+
+                <a class="group flex items-center w-full border-b-[3px] border-black/20 hover:border-black transition-colors py-2 md:py-4 relative overflow-hidden" href="https://twitter.com" target="_blank">
+                    <div class="parallax-element flex items-center gap-6 z-10" data-speed="0.04">
+                        <span class="text-black group-hover:text-white transition-colors duration-200 text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter" style="transform: scaleY(1.1); letter-spacing: -0.04em; display: inline-block;">Twitter</span>
+                        <span class="material-symbols-outlined text-4xl md:text-6xl lg:text-7xl opacity-0 -translate-x-10 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 text-black group-hover:text-white">arrow_outward</span>
+                    </div>
+                    <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+                </a>
+
+                <a class="group flex items-center w-full border-b-[3px] border-black/20 hover:border-black transition-colors py-2 md:py-4 relative overflow-hidden" href="https://github.com" target="_blank">
+                    <div class="parallax-element flex items-center gap-6 z-10" data-speed="0.04">
+                        <span class="text-black group-hover:text-white transition-colors duration-200 text-5xl md:text-7xl lg:text-8xl font-black uppercase tracking-tighter" style="transform: scaleY(1.1); letter-spacing: -0.04em; display: inline-block;">Github</span>
+                        <span class="material-symbols-outlined text-4xl md:text-6xl lg:text-7xl opacity-0 -translate-x-10 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 text-black group-hover:text-white">arrow_outward</span>
+                    </div>
+                    <div class="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out z-0"></div>
+                </a>
+
+                <div class="cursor-follower absolute top-[40%] left-[15%] w-24 h-24 bg-white rounded-full hidden lg:flex items-center justify-center z-50 mix-blend-difference pointer-events-none">
+                    <span class="text-[0.6rem] font-bold text-black uppercase tracking-widest opacity-0">Click</span>
+                </div>
+            </nav>
+        </main>
+
+        <footer class="flex items-end justify-between border-t-4 border-black pt-4 z-10">
+            <div class="flex flex-col gap-1">
+                <span class="text-sm md:text-base font-bold uppercase tracking-wider">San Francisco, CA</span>
+                <span class="text-xs md:text-sm font-bold uppercase tracking-wider opacity-60" id="localTime">Local Time: 14:02 PST</span>
+            </div>
+        </footer>
+
+        <div class="fixed -bottom-24 -left-24 opacity-[0.05] pointer-events-none rotate-[-15deg] z-0">
+            <span class="material-symbols-outlined text-[40vw]" style="font-variation-settings: 'FILL' 1, 'wght' 700;">alternate_email</span>
+        </div>
+    </section>
+
+    </main> <!-- Close main container -->
+
     <script>
-        function openSearch() {
-            window.location.href = 'search.html';
+        // Performance optimized animation system
+        class AnimationEngine {
+            constructor() {
+                this.mouse = { x: 0, y: 0 };
+                this.currentSection = null;
+                this.isAnimating = false;
+                this.elements = {
+                    cursor: null,
+                    heroParallax: [],
+                    vanguarrText: null,
+                    vanguarrCircle: null,
+                    glitchText: null,
+                    contactElements: []
+                };
+                this.init();
+            }
+
+            init() {
+                // Cache DOM elements for better performance
+                this.elements.cursor = document.querySelector('.custom-cursor');
+                this.elements.heroParallax = Array.from(document.querySelectorAll('#hero .parallax-text'));
+                this.elements.vanguarrText = document.getElementById('parallax-text');
+                this.elements.vanguarrCircle = document.getElementById('parallax-circle');
+                this.elements.glitchText = document.querySelector('.glitch-text');
+                this.elements.contactElements = Array.from(document.querySelectorAll('#contact .parallax-element'));
+
+                // Bind events
+                this.bindEvents();
+
+                // Start animation loop
+                this.animate();
+            }
+
+            bindEvents() {
+                // Throttled mouse move for better performance
+                let mouseTimeout;
+                document.addEventListener('mousemove', (e) => {
+                    this.mouse.x = e.clientX;
+                    this.mouse.y = e.clientY;
+
+                    // Update current section efficiently
+                    clearTimeout(mouseTimeout);
+                    mouseTimeout = setTimeout(() => {
+                        const elementUnderMouse = document.elementFromPoint(e.clientX, e.clientY);
+                        this.currentSection = elementUnderMouse ? elementUnderMouse.closest('.section') : null;
+                    }, 16); // ~60fps throttling
+
+                    if (!this.isAnimating) {
+                        this.isAnimating = true;
+                    }
+                });
+            }
+
+            animate() {
+                if (this.isAnimating) {
+                    this.updateCursor();
+                    this.updateParallax();
+                    this.isAnimating = false; // Reset for next frame
+                }
+
+                requestAnimationFrame(() => this.animate());
+            }
+
+            updateCursor() {
+                if (this.elements.cursor) {
+                    // Use transform3d for hardware acceleration
+                    this.elements.cursor.style.transform = `translate3d(${this.mouse.x - 20}px, ${this.mouse.y - 20}px, 0)`;
+                }
+            }
+
+            updateParallax() {
+                if (!this.currentSection) return;
+
+                const { x: mouseX, y: mouseY } = this.mouse;
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+
+                switch (this.currentSection.id) {
+                    case 'hero':
+                        this.updateHeroParallax(centerX - mouseX, centerY - mouseY);
+                        break;
+                    case 'vanguarr':
+                        this.updateVanguarrParallax(mouseX - centerX, mouseY - centerY);
+                        break;
+                    case 'envision':
+                        this.updateEnvisionParallax(mouseX - centerX, mouseY - centerY);
+                        break;
+                    case 'contact':
+                        this.updateContactParallax(mouseX - centerX, mouseY - centerY);
+                        break;
+                }
+            }
+
+            updateHeroParallax(deltaX, deltaY) {
+                const x = deltaX / 25;
+                const y = deltaY / 25;
+
+                this.elements.heroParallax.forEach(el => {
+                    if (el) {
+                        el.style.transform = `translate3d(${x}px, ${y}px, 0) scaleY(1.1)`;
+                    }
+                });
+            }
+
+            updateVanguarrParallax(deltaX, deltaY) {
+                const x = deltaX / 30;
+                const y = deltaY / 30;
+
+                if (this.elements.vanguarrText) {
+                    this.elements.vanguarrText.style.transform = `translate3d(${-x * 1.5}px, ${-y * 1.5}px, 0)`;
+                }
+                if (this.elements.vanguarrCircle) {
+                    this.elements.vanguarrCircle.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
+                }
+            }
+
+            updateEnvisionParallax(deltaX, deltaY) {
+                if (this.elements.glitchText) {
+                    const x = deltaX / 30;
+                    const y = deltaY / 30;
+                    this.elements.glitchText.style.setProperty('--para-x', `${x}px`);
+                    this.elements.glitchText.style.setProperty('--para-y', `${y}px`);
+                }
+            }
+
+            updateContactParallax(deltaX, deltaY) {
+                this.elements.contactElements.forEach(el => {
+                    if (el) {
+                        const speed = parseFloat(el.getAttribute('data-speed') || 0.05);
+                        const x = deltaX * speed;
+                        const y = deltaY * speed;
+                        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+                    }
+                });
+            }
         }
 
-        function openCart() {
-            window.location.href = 'cart.html';
+        // Initialize animation engine
+        let animationEngine;
+
+        // Optimized scroll handling with RAF and better section detection
+        class ScrollManager {
+            constructor() {
+                this.isScrolling = false;
+                this.scrollTimeout = null;
+                this.sections = ['hero', 'work', 'vanguarr', 'envision', 'about', 'contact'];
+                this.sectionNames = ['Introduction', 'Selected Work', 'Vanguarr', 'Envision', 'About Me', 'Get in Touch'];
+                this.elements = {
+                    progressFill: document.getElementById('progressFill'),
+                    currentSection: document.getElementById('currentSection'),
+                    sectionName: document.getElementById('sectionName')
+                };
+                this.scroller = document.querySelector('.scroll-container');
+                this.currentSectionIndex = 0;
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                // Passive scroll listener for better performance
+                this.scroller.addEventListener('scroll', () => {
+                    if (!this.isScrolling) {
+                        requestAnimationFrame(() => this.updateProgress());
+                        this.isScrolling = true;
+                    }
+
+                    // Reset scrolling flag after scroll ends
+                    clearTimeout(this.scrollTimeout);
+                    this.scrollTimeout = setTimeout(() => {
+                        this.isScrolling = false;
+                    }, 100);
+                }, { passive: true });
+
+                // Intersection Observer for better section detection
+                this.setupIntersectionObserver();
+            }
+
+            setupIntersectionObserver() {
+                const options = {
+                    root: this.scroller,
+                    rootMargin: '-50% 0px -50% 0px',
+                    threshold: 0
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const sectionId = entry.target.id;
+                            const index = this.sections.indexOf(sectionId);
+                            if (index !== -1 && index !== this.currentSectionIndex) {
+                                this.currentSectionIndex = index;
+                                this.updateSectionCounter();
+                            }
+                        }
+                    });
+                }, options);
+
+                // Observe all sections
+                this.sections.forEach(sectionId => {
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        observer.observe(section);
+                    }
+                });
+            }
+
+            updateProgress() {
+                const scrollTop = this.scroller.scrollTop;
+                const docHeight = this.scroller.scrollHeight - window.innerHeight;
+                const scrollPercent = docHeight > 0 ? scrollTop / docHeight : 0;
+
+                // Use transform for smoother progress bar animation
+                if (this.elements.progressFill) {
+                    const width = Math.min(scrollPercent * 100, 100);
+                    this.elements.progressFill.style.transform = `scaleX(${width / 100})`;
+                    this.elements.progressFill.style.transformOrigin = 'left center';
+                }
+
+                this.isScrolling = false;
+            }
+
+            updateSectionCounter() {
+                if (this.elements.currentSection) {
+                    this.elements.currentSection.textContent = String(this.currentSectionIndex + 1).padStart(2, '0');
+                }
+                if (this.elements.sectionName) {
+                    this.elements.sectionName.textContent = this.sectionNames[this.currentSectionIndex];
+                }
+            }
+
+            debugScrollBehavior() {
+                console.log('=== Scroll Debug Info ===');
+                console.log('Document height:', document.documentElement.scrollHeight);
+                console.log('Window height:', window.innerHeight);
+                console.log('Current scroll:', window.pageYOffset);
+                console.log('Current section index:', this.currentSectionIndex);
+
+                this.sections.forEach((sectionId, index) => {
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        const rect = section.getBoundingClientRect();
+                        console.log(`Section ${index + 1} (${sectionId}):`, {
+                            top: rect.top,
+                            height: rect.height,
+                            visible: rect.top < window.innerHeight && rect.bottom > 0
+                        });
+                    }
+                });
+            }
         }
 
-        // Dark mode toggle (optional)
-        function toggleDarkMode() {
-            document.documentElement.classList.toggle('dark');
+        // Optimized smooth scrolling
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                // Use native smooth scrolling with fallback
+                if ('scrollBehavior' in document.documentElement.style) {
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    // Fallback smooth scroll animation
+                    const targetPosition = section.offsetTop;
+                    const startPosition = window.pageYOffset;
+                    const distance = targetPosition - startPosition;
+                    const duration = 800;
+                    let start = null;
+
+                    function animation(currentTime) {
+                        if (start === null) start = currentTime;
+                        const timeElapsed = currentTime - start;
+                        const run = easeInOutQuad(timeElapsed, startPosition, distance, duration);
+                        window.scrollTo(0, run);
+                        if (timeElapsed < duration) requestAnimationFrame(animation);
+                    }
+
+                    function easeInOutQuad(t, b, c, d) {
+                        t /= d / 2;
+                        if (t < 1) return c / 2 * t * t + b;
+                        t--;
+                        return -c / 2 * (t * (t - 2) - 1) + b;
+                    }
+
+                    requestAnimationFrame(animation);
+                }
+            } else {
+                console.warn(`Section with id '${sectionId}' not found`);
+            }
         }
+
+        // Optimized time update with RAF
+        class TimeManager {
+            constructor() {
+                this.timeElement = document.getElementById('localTime');
+                this.lastUpdate = 0;
+                this.updateInterval = 60000; // Update every minute
+                this.init();
+            }
+
+            init() {
+                this.updateTime();
+                this.scheduleNextUpdate();
+            }
+
+            updateTime() {
+                if (!this.timeElement) return;
+
+                try {
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('en-US', {
+                        timeZone: 'America/Los_Angeles',
+                        hour12: false,
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    this.timeElement.textContent = `Local Time: ${timeString} PST`;
+                } catch (error) {
+                    console.warn('Error updating time:', error);
+                    const now = new Date();
+                    const timeString = now.toTimeString().slice(0, 5);
+                    this.timeElement.textContent = `Local Time: ${timeString}`;
+                }
+            }
+
+            scheduleNextUpdate() {
+                // Use RAF for smooth timing
+                const animate = (currentTime) => {
+                    if (currentTime - this.lastUpdate >= this.updateInterval) {
+                        this.updateTime();
+                        this.lastUpdate = currentTime;
+                    }
+                    requestAnimationFrame(animate);
+                };
+                requestAnimationFrame(animate);
+            }
+        }
+
+        // Performance monitoring and optimization
+        class PerformanceMonitor {
+            constructor() {
+                this.frameCount = 0;
+                this.lastTime = performance.now();
+                this.fps = 60;
+                this.init();
+            }
+
+            init() {
+                this.monitor();
+            }
+
+            monitor() {
+                const now = performance.now();
+                this.frameCount++;
+
+                if (now - this.lastTime >= 1000) {
+                    this.fps = Math.round((this.frameCount * 1000) / (now - this.lastTime));
+                    this.frameCount = 0;
+                    this.lastTime = now;
+
+                    // Adjust animation quality based on performance
+                    if (this.fps < 30) {
+                        document.body.classList.add('low-performance');
+                    } else {
+                        document.body.classList.remove('low-performance');
+                    }
+                }
+
+                requestAnimationFrame(() => this.monitor());
+            }
+        }
+
+        // Debug function for scroll issues
+        function debugScrollBehavior() {
+            console.log('=== Scroll Debug Info ===');
+            console.log('Document height:', document.documentElement.scrollHeight);
+            console.log('Window height:', window.innerHeight);
+            console.log('Current scroll:', window.pageYOffset);
+
+            this.sections.forEach((sectionId, index) => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    console.log(`Section ${index + 1} (${sectionId}):`, {
+                        top: rect.top,
+                        height: rect.height,
+                        visible: rect.top < window.innerHeight && rect.bottom > 0
+                    });
+                }
+            });
+        }
+
+        // Initialize all systems when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize performance-optimized systems
+            animationEngine = new AnimationEngine();
+            const scrollManager = new ScrollManager();
+            const timeManager = new TimeManager();
+            const performanceMonitor = new PerformanceMonitor();
+
+            // Initial updates
+            scrollManager.updateProgress();
+
+            // Debug scroll on key press (D key)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'd' || e.key === 'D') {
+                    scrollManager.debugScrollBehavior();
+                }
+            });
+
+            // Initialize GSAP Gallery
+            initGalleryAnimation();
+
+            console.log('Portfolio initialized with optimized animations');
+        });
+
+        function initGalleryAnimation() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Tell ScrollTrigger to use the .scroll-container
+            const scroller = document.querySelector('.scroll-container');
+
+            ScrollTrigger.defaults({
+                scroller: scroller
+            });
+
+            // Create the timeline
+            const workSection = document.querySelector('#work');
+            const galleryContainer = document.querySelector('.gallery-container');
+            const title = document.querySelector('.work-title');
+            const oddRows = document.querySelectorAll('.row-odd');
+            const evenRows = document.querySelectorAll('.row-even');
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: workSection,
+                    start: "top top",
+                    end: "+=400%",
+                    pin: true,
+                    scrub: 1,
+                }
+            });
+
+            tl.to(title, { opacity: 0, scale: 1.5, duration: 1, ease: "power2.inOut" })
+              .to(galleryContainer, {
+                  opacity: 1,
+                  scale: 1,
+                  duration: 2,
+                  ease: "power2.out"
+              }, "<")
+              .addLabel("scrolling")
+              .to(oddRows, { xPercent: -20, duration: 5, ease: "none" }, "scrolling")
+              .to(evenRows, { xPercent: 20, duration: 5, ease: "none" }, "scrolling")
+              .to(galleryContainer, {
+                  scale: 2,
+                  opacity: 0,
+                  duration: 2,
+                  ease: "power2.in"
+              });
+        }
+
+        // Preload critical resources
+        const preloadResources = () => {
+            // Preload fonts
+            const fontLink = document.createElement('link');
+            fontLink.rel = 'preload';
+            fontLink.href = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&display=swap';
+            fontLink.as = 'style';
+            document.head.appendChild(fontLink);
+
+            // Preload Material Icons
+            const iconLink = document.createElement('link');
+            iconLink.rel = 'preload';
+            iconLink.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap';
+            iconLink.as = 'style';
+            document.head.appendChild(iconLink);
+        };
+
+        // Call preload immediately
+        preloadResources();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase-client.js"></script>
-    <script src="main.js"></script>
-    <script src="auth.js"></script>
 </body>
-
 </html>
